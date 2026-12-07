@@ -16,9 +16,13 @@ interface Strategy {
 @SuppressWarnings("all")
 class RandomChoice implements Strategy {
     private final Random random = new Random();
-    private final String[] options;
+    private String[] options;
 
     public RandomChoice(String[] options) {
+        this.options = options;
+    }
+
+    public void setOptions(String[] options) {
         this.options = options;
     }
 
@@ -55,10 +59,22 @@ public class RockPaperScissors {
         String playerName = scanner.nextLine().trim();
         System.out.println("Hello, " + playerName);
 
+        String optionsInput = scanner.nextLine().trim();
+        String[] gameOptions;
+        if (optionsInput.isEmpty()) {
+            gameOptions = new String[]{"rock", "paper", "scissors"};
+        } else {
+            gameOptions = optionsInput.split("\\s*,\\s*");
+            for (int i = 0; i < gameOptions.length; i++) {
+                gameOptions[i] = gameOptions[i].toLowerCase().trim();
+            }
+        }
+
         Rating rating = new Rating("rating.txt");
-        String[] defOptions = {"rock", "paper", "scissors"};
-        Strategy strategy = new RandomChoice(defOptions);
+        RandomChoice strategy = new RandomChoice(gameOptions);
         SmthGameRate game = new SmthGameRate(strategy, rating, playerName);
+
+        System.out.println("Okay, let's start");
 
         while (true) {
             String userInput = scanner.nextLine().trim().toLowerCase();
@@ -68,7 +84,7 @@ public class RockPaperScissors {
                 break;
             } else if (InputValidator.isRating(userInput)) {
                 game.showScore();
-            } else if (InputValidator.isValidChoice(userInput, defOptions)) {
+            } else if (InputValidator.isValidChoice(userInput, gameOptions)) {
                 game.playRound(userInput);
             } else {
                 System.out.println("Invalid input");
