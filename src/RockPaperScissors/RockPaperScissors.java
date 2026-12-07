@@ -1,6 +1,9 @@
 package RockPaperScissors;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+import java.util.Scanner;
 
 enum Result {
     WIN, LOSE, DRAW
@@ -13,7 +16,11 @@ interface Strategy {
 @SuppressWarnings("all")
 class RandomChoice implements Strategy {
     private final Random random = new Random();
-    private final String[] options = {"rock", "paper", "scissors"};
+    private final String[] options;
+
+    public RandomChoice(String[] options) {
+        this.options = options;
+    }
 
     @Override
     public GameResult playRound(String userChoice) {
@@ -26,12 +33,17 @@ class RandomChoice implements Strategy {
         if (user.equals(comp)) {
             return Result.DRAW;
         }
-        if ((user.equals("rock") && comp.equals("scissors")) ||
-                (user.equals("scissors") && comp.equals("paper")) ||
-                (user.equals("paper") && comp.equals("rock"))) {
+        List<String> list = Arrays.asList(options);
+        int userIndex = list.indexOf(user);
+        int compIndex = list.indexOf(comp);
+        int n = options.length;
+        int diff = (compIndex - userIndex + n) % n;
+
+        if (diff <= n / 2) {
+            return Result.LOSE;
+        } else {
             return Result.WIN;
         }
-        return Result.LOSE;
     }
 }
 
@@ -39,10 +51,22 @@ class RandomChoice implements Strategy {
 public class RockPaperScissors {
     static void main() {
         Scanner scanner = new Scanner(System.in);
-        String userChoice = scanner.nextLine().trim();
+        String[] defOptions = {"rock", "paper", "scissors"};
+        Strategy strategy = new RandomChoice(defOptions);
+        RockPaperScissorsGame game = new RockPaperScissorsGame(strategy);
 
-        RockPaperScissorsGame game = new RockPaperScissorsGame(new RandomChoice());
-        game.play(userChoice);
+        while (true) {
+            String userInput = scanner.nextLine().trim().toLowerCase();
+
+            if (InputValidator.isExit(userInput)) {
+                System.out.println("Bye!");
+                break;
+            } else if (InputValidator.isValidChoice(userInput, defOptions)) {
+                game.play(userInput);
+            } else {
+                System.out.println("Invalid input");
+            }
+        }
 
         scanner.close();
     }
