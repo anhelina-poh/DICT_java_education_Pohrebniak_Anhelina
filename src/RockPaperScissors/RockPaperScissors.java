@@ -51,9 +51,14 @@ class RandomChoice implements Strategy {
 public class RockPaperScissors {
     static void main() {
         Scanner scanner = new Scanner(System.in);
+        System.out.print("Enter your name: ");
+        String playerName = scanner.nextLine().trim();
+        System.out.println("Hello, " + playerName);
+
+        Rating rating = new Rating("rating.txt");
         String[] defOptions = {"rock", "paper", "scissors"};
         Strategy strategy = new RandomChoice(defOptions);
-        RockPaperScissorsGame game = new RockPaperScissorsGame(strategy);
+        SmthGameRate game = new SmthGameRate(strategy, rating, playerName);
 
         while (true) {
             String userInput = scanner.nextLine().trim().toLowerCase();
@@ -61,8 +66,10 @@ public class RockPaperScissors {
             if (InputValidator.isExit(userInput)) {
                 System.out.println("Bye!");
                 break;
+            } else if (InputValidator.isRating(userInput)) {
+                game.showScore();
             } else if (InputValidator.isValidChoice(userInput, defOptions)) {
-                game.play(userInput);
+                game.playRound(userInput);
             } else {
                 System.out.println("Invalid input");
             }
