@@ -1,5 +1,7 @@
 package CurrencyExchange;
 
+import java.util.Locale;
+
 @SuppressWarnings("all")
 public class Currency {
     private final String code;
@@ -28,5 +30,10 @@ public class Currency {
 
     public String getDate() {
         return date;
+    }
+
+    @Override
+    public String toString() {
+        return String.format(Locale.US, "%s (%s): %.6f (date: %s)", code, name, rate, date);
     }
 }
