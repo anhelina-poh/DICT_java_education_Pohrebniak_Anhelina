@@ -2,9 +2,8 @@ package WebPageScraper;
 
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
 
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -14,30 +13,24 @@ public class WebPageScraper {
             System.out.printf("%s", "Input the URL: > ");
             String url = scanner.nextLine().trim();
 
-            if (!url.contains("imdb.com") || !url.contains("/title/")) {
-                System.out.printf("Invalid movie page!%n");
-                return;
-            }
-
-            Connection connection = Jsoup.connect(url)
-                    .userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36")
-                    .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+            Connection.Response response = Jsoup.connect(url)
                     .header("Accept-Language", "en-US,en;q=0.5")
-                    .ignoreHttpErrors(true);
-            Document doc = connection.get();
+                    .ignoreHttpErrors(true)
+                    .execute();
 
-            Element metaDescription = doc.select("meta[name=description], meta[property=og:description]").first();
-            String title = doc.title().replace(" - IMDb", "").trim();
-
-            if (metaDescription == null || metaDescription.attr("content").isEmpty() || title.isEmpty()) {
-                System.out.printf("Invalid movie page!%n");
+            int statusCode = response.statusCode();
+            if (statusCode != 200) {
+                System.out.printf("The URL returned %d!%n", statusCode);
                 return;
             }
 
-            System.out.printf("%s%n", title);
-            System.out.printf("%s%n", metaDescription.attr("content"));
+            try (FileOutputStream fos = new FileOutputStream("source.html")) {
+                fos.write(response.bodyAsBytes());
+            }
+
+            System.out.printf("Content saved.%n");
         } catch (IOException e) {
-            System.out.printf("Invalid movie page!%n");
+            System.out.printf("Error accessing URL: %s%n", e.getMessage());
         }
     }
 }
