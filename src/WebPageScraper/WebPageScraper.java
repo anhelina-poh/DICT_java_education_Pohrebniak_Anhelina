@@ -1,10 +1,7 @@
 package WebPageScraper;
 
-import org.jsoup.Connection;
-import org.jsoup.Jsoup;
-
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.List;
 import java.util.Scanner;
 
 public class WebPageScraper {
@@ -13,22 +10,12 @@ public class WebPageScraper {
             System.out.printf("%s", "Input the URL: > ");
             String url = scanner.nextLine().trim();
 
-            Connection.Response response = Jsoup.connect(url)
-                    .header("Accept-Language", "en-US,en;q=0.5")
-                    .ignoreHttpErrors(true)
-                    .execute();
+            NatureParser parser = new NatureParser();
+            ArticleSave saver = new ArticleSave();
 
-            int statusCode = response.statusCode();
-            if (statusCode != 200) {
-                System.out.printf("The URL returned %d!%n", statusCode);
-                return;
-            }
-
-            try (FileOutputStream fos = new FileOutputStream("source.html")) {
-                fos.write(response.bodyAsBytes());
-            }
-
-            System.out.printf("Content saved.%n");
+            List<Article> articles = parser.parse(url, "News");
+            List<String> savedFiles = saver.saveArticles(articles, ".");
+            System.out.printf("Saved articles: %s%n", savedFiles);
         } catch (IOException e) {
             System.out.printf("Error accessing URL: %s%n", e.getMessage());
         }
